@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sahara Art — Authentic Saharan Art for Modern Spaces</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display + Cormorant Garamond + Jost -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind Config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sand:    '#C2B280',
+            gold:    '#D4AF37',
+            midnight:'#191970',
+            dune:    '#E8DCC8',
+            ember:   '#8B4513',
+            fog:     '#F5F0E8',
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'serif'],
+            body:    ['"Jost"', 'sans-serif'],
+            accent:  ['"Cormorant Garamond"', 'serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ─── Root Variables ──────────────────────────────────── */
+    :root {
+      --gold:    #D4AF37;
+      --sand:    #C2B280;
+      --mid:     #191970;
+      --fog:     #F5F0E8;
+      --dune:    #E8DCC8;
+      --ember:   #8B4513;
+    }
+
+    /* ─── Global ──────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Jost', sans-serif;
+      background: var(--fog);
+      color: #2a1f0e;
+      overflow-x: hidden;
+    }
+
+    /* ─── Noise Texture Overlay ───────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.5;
+    }
+
+    /* ─── Custom Scrollbar ────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--fog); }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+
+    /* ─── Sticky Nav ──────────────────────────────────────── */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    #navbar.scrolled {
+      background: rgba(245, 240, 232, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+      box-shadow: 0 4px 30px rgba(25, 25, 112, 0.06);
+    }
+    .nav-link {
+      position: relative;
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      color: #2a1f0e;
+      transition: color 0.3s;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -3px; left: 0;
+      width: 0; height: 1px;
+      background: var(--gold);
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .nav-link:hover::after { width: 100%; }
+    .nav-link:hover { color: var(--ember); }
+
+    /* ─── Hero ────────────────────────────────────────────── */
+    #hero {
+      position: relative;
+      height: 100svh;
+      min-height: 600px;
+      overflow: hidden;
+    }
+    #hero-bg {
+      position: absolute; inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1600&q=80');
+      background-size: cover;
+      background-position: center 30%;
+      transform: scale(1.05);
+      transition: transform 8s ease-out;
+    }
+    #hero-bg.loaded { transform: scale(1); }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(
+        135deg,
+        rgba(25, 25, 112, 0.55) 0%,
+        rgba(139, 69, 19, 0.25) 50%,
+        rgba(194, 178, 128, 0.35) 100%
+      );
+    }
+    /* Glassmorphism card */
+    .glass-card {
+      background: rgba(245, 240, 232, 0.13);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 2px;
+    }
+    .hero-eyebrow {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 300;
+      letter-spacing: 0.3em;
+      color: var(--gold);
+      font-size: 0.9rem;
+    }
+    .hero-headline {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 6vw, 5rem);
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+    .hero-sub {
+      font-family: 'Jost', sans-serif;
+      font-weight: 200;
+      color: rgba(255,255,255,0.8);
+      letter-spacing: 0.05em;
+      font-size: clamp(0.85rem, 2vw, 1rem);
+    }
+    .btn-gold {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--gold);
+      color: #1a0e00;
+      font-family: 'Jost', sans-serif;
+      font-weight: 500;
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      padding: 14px 36px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-gold::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.12);
+      transform: translateX(-100%);
+      transition: transform 0.4s ease;
+    }
+    .btn-gold:hover::before { transform: translateX(0); }
+    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(212,175,55,0.4); }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      color: rgba(255,255,255,0.9);
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      padding: 13px 35px;
+      border: 1px solid rgba(255,255,255,0.45);
+      cursor: pointer;
+      transition: all 0.35s ease;
+    }
+    .btn-outline:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* Scroll indicator */
+    .scroll-line {
+      position: absolute;
+      bottom: 32px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column;
+      align-items: center; gap: 8px;
+    }
+    .scroll-line span {
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      color: rgba(255,255,255,0.55);
+      text-transform: uppercase;
+    }
+    .scroll-line-bar {
+      width: 1px; height: 50px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.5), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.4; transform: scaleY(0.8); }
+      50% { opacity: 1; transform: scaleY(1); }
+    }
+
+    /* ─── Section Headers ─────────────────────────────────── */
+    .section-eyebrow {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 300;
+      letter-spacing: 0.35em;
+      color: var(--gold);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 600;
+      color: #1a0e00;
+      line-height: 1.15;
+    }
+    .gold-divider {
+      width: 60px; height: 1px;
+      background: linear-gradient(to right, var(--gold), transparent);
+      margin: 0 auto;
+    }
+
+    /* ─── Gallery Grid ────────────────────────────────────── */
+    .art-card {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      background: #fff;
+    }
+    .art-card img {
+      width: 100%; aspect-ratio: 3/4;
+      object-fit: cover;
+      transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+      display: block;
+    }
+    .art-card:hover img { transform: scale(1.07); }
+    .art-card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(25,25,112,0.75) 0%, transparent 55%);
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+    .art-card:hover .art-card-overlay { opacity: 1; }
+    .art-card-info {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 24px 20px 20px;
+      transform: translateY(10px);
+      opacity: 0;
+      transition: all 0.45s ease;
+    }
+    .art-card:hover .art-card-info { transform: translateY(0); opacity: 1; }
+    .art-card-meta {
+      padding: 16px;
+      border-top: 1px solid rgba(194,178,128,0.25);
+      background: #fff;
+    }
+    .art-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #1a0e00;
+    }
+    .art-price {
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      font-size: 0.8rem;
+      color: var(--ember);
+      letter-spacing: 0.1em;
+    }
+    .art-badge {
+      position: absolute;
+      top: 14px; right: 14px;
+      background: var(--gold);
+      color: #1a0e00;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+    }
+
+    /* ─── About Section ───────────────────────────────────── */
+    #about {
+      background: linear-gradient(135deg, #1a0e00 0%, var(--midnight) 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    #about::before {
+      content: '';
+      position: absolute;
+      top: -120px; right: -120px;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212,175,55,0.08) 0%, transparent 70%);
+    }
+    #about::after {
+      content: '';
+      position: absolute;
+      bottom: -80px; left: -80px;
+      width: 350px; height: 350px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(194,178,128,0.06) 0%, transparent 70%);
+    }
+    .about-stat {
+      border-left: 2px solid var(--gold);
+      padding-left: 20px;
+    }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .stat-label {
+      font-family: 'Jost', sans-serif;
+      font-weight: 200;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      color: rgba(194,178,128,0.7);
+      text-transform: uppercase;
+    }
+
+    /* ─── Instagram Section ───────────────────────────────── */
+    #instagram { background: var(--dune); }
+    .insta-grid-item {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 1;
+      cursor: pointer;
+    }
+    .insta-grid-item img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+    .insta-grid-item:hover img { transform: scale(1.08); }
+    .insta-hover {
+      position: absolute; inset: 0;
+      background: rgba(25,25,112,0.65);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .insta-grid-item:hover .insta-hover { opacity: 1; }
+    .insta-icon { color: #fff; font-size: 1.8rem; }
+
+    /* ─── Contact Form ────────────────────────────────────── */
+    #contact { background: var(--fog); }
+    .form-group {
+      position: relative;
+      margin-bottom: 28px;
+    }
+    .form-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(194,178,128,0.5);
+      padding: 12px 0;
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      font-size: 0.9rem;
+      color: #1a0e00;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    .form-input:focus { border-color: var(--gold); }
+    .form-input::placeholder { color: rgba(42,31,14,0.38); letter-spacing: 0.05em; }
+    .form-label {
+      position: absolute;
+      top: 0; left: 0;
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--sand);
+      pointer-events: none;
+      transform: translateY(-18px);
+    }
+    .form-line {
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 1px;
+      background: var(--gold);
+      transition: width 0.4s ease;
+    }
+    .form-input:focus ~ .form-line { width: 100%; }
+    select.form-input option { background: var(--fog); color: #1a0e00; }
+
+    /* ─── Footer ──────────────────────────────────────────── */
+    footer {
+      background: #0f0a00;
+      border-top: 1px solid rgba(212,175,55,0.15);
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+    }
+    .social-link {
+      width: 38px; height: 38px;
+      border: 1px solid rgba(212,175,55,0.3);
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(194,178,128,0.7);
+      font-size: 0.9rem;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    .social-link:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(212,175,55,0.08);
+    }
+
+    /* ─── Reveal Animations ───────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1),
+                  transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-40px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+    .reveal-left.visible { opacity: 1; transform: translateX(0); }
+    .reveal-right {
+      opacity: 0;
+      transform: translateX(40px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+    .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+    /* Stagger delays */
+    .delay-1 { transition-delay: 0.1s; }
+    .delay-2 { transition-delay: 0.2s; }
+    .delay-3 { transition-delay: 0.3s; }
+    .delay-4 { transition-delay: 0.4s; }
+    .delay-5 { transition-delay: 0.5s; }
+    .delay-6 { transition-delay: 0.6s; }
+
+    /* ─── Mobile Nav ──────────────────────────────────────── */
+    #mobile-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(245,240,232,0.97);
+      backdrop-filter: blur(20px);
+      z-index: 998;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 36px;
+    }
+    #mobile-menu.open { display: flex; }
+    .mobile-nav-link {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 600;
+      color: #1a0e00;
+      letter-spacing: 0.05em;
+      transition: color 0.3s;
+    }
+    .mobile-nav-link:hover { color: var(--gold); }
+
+    /* ─── Marquee ─────────────────────────────────────────── */
+    .marquee-track {
+      display: flex;
+      gap: 60px;
+      animation: marquee 20s linear infinite;
+      white-space: nowrap;
+    }
+    .marquee-track:hover { animation-play-state: paused; }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    .marquee-item {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--sand);
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .marquee-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    /* ─── Toast notification ──────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 30px; right: 30px;
+      background: #1a0e00;
+      color: var(--gold);
+      font-family: 'Jost', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      padding: 14px 24px;
+      border-left: 3px solid var(--gold);
+      z-index: 9000;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.4s ease;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ─── Cursor (desktop) ────────────────────────────────── */
+    @media (pointer: fine) {
+      body { cursor: none; }
+      #cursor {
+        width: 10px; height: 10px;
+        background: var(--gold);
+        border-radius: 50%;
+        position: fixed;
+        top: 0; left: 0;
+        pointer-events: none;
+        z-index: 99999;
+        transition: transform 0.15s ease, opacity 0.3s ease;
+        transform: translate(-50%, -50%);
+      }
+      #cursor-ring {
+        width: 36px; height: 36px;
+        border: 1px solid rgba(212,175,55,0.5);
+        border-radius: 50%;
+        position: fixed;
+        top: 0; left: 0;
+        pointer-events: none;
+        z-index: 99998;
+        transition: transform 0.4s cubic-bezier(0.2, 0, 0, 1), width 0.3s, height 0.3s, opacity 0.3s;
+        transform: translate(-50%, -50%);
+      }
+    }
+    @media (pointer: coarse) {
+      #cursor, #cursor-ring { display: none; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ─── Custom Cursor ──────────────────────────────────── -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- ─── Toast Notification ────────────────────────────── -->
+  <div id="toast">Message sent — we'll be in touch.</div>
+
+  <!-- ════════════════════════════════════════════════════════
+       NAVIGATION
+  ════════════════════════════════════════════════════════ -->
+  <nav id="navbar" class="py-5 px-6 md:px-12">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+
+      <!-- Logo -->
+      <a href="#hero" class="flex items-center gap-3 group">
+        <div class="w-8 h-8 border border-gold flex items-center justify-center">
+          <span style="font-family:'Playfair Display',serif;font-size:0.85rem;font-weight:700;color:var(--gold)">S</span>
+        </div>
+        <span style="font-family:'Playfair Display',serif;font-weight:600;font-size:1.1rem;color:#1a0e00;letter-spacing:0.08em">Sahara Art</span>
+      </a>
+
+      <!-- Desktop Links -->
+      <div class="hidden md:flex items-center gap-10">
+        <a href="#gallery" class="nav-link">Gallery</a>
+        <a href="#about"   class="nav-link">About</a>
+        <a href="#instagram" class="nav-link">Journal</a>
+        <a href="#contact" class="nav-link">Commission</a>
+      </div>
+
+      <!-- Desktop CTA -->
+      <a href="#contact" class="hidden md:flex btn-gold text-xs">Inquire Now</a>
+
+      <!-- Hamburger -->
+      <button id="hamburger" class="md:hidden flex flex-col gap-1.5 p-2 z-[999]" aria-label="Menu">
+        <span class="ham-bar w-6 h-px bg-current block transition-all duration-300"></span>
+        <span class="ham-bar w-4 h-px bg-current block transition-all duration-300"></span>
+        <span class="ham-bar w-6 h-px bg-current block transition-all duration-300"></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobile-menu">
+    <button id="close-menu" class="absolute top-6 right-6 text-2xl" style="color:#1a0e00">✕</button>
+    <a href="#gallery"   class="mobile-nav-link" data-close>Gallery</a>
+    <a href="#about"     class="mobile-nav-link" data-close>About</a>
+    <a href="#instagram" class="mobile-nav-link" data-close>Journal</a>
+    <a href="#contact"   class="mobile-nav-link" data-close>Commission</a>
+  
